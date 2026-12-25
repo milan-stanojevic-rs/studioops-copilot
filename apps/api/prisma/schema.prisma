@@ -1,0 +1,158 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ContentType {
+  SERIES
+  FILM
+  GAME
+}
+
+enum ReadinessStatus {
+  READY
+  NEEDS_REVIEW
+  BLOCKED
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum BlockerCategory {
+  LEGAL
+  LOCALIZATION
+  RATING
+  TECHNICAL
+  MARKETING
+  DEPENDENCY
+}
+
+enum BlockerSource {
+  RULE
+  AI
+  OPERATOR
+}
+
+enum BlockerStatus {
+  OPEN
+  RESOLVED
+}
+
+enum ExtractionStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  FAILED
+}
+
+enum AiMode {
+  LIVE
+  DEMO
+}
+
+enum AuditAction {
+  TITLE_CREATED
+  TITLE_UPDATED
+  TITLE_ARCHIVED
+  BLOCKER_OPENED
+  BLOCKER_RESOLVED
+  EXTRACTION_COMPLETED
+  EXTRACTION_FAILED
+  EXTRACTION_EDITED
+  EXTRACTION_APPROVED
+  EXTRACTION_REJECTED
+}
+
+/// Readiness is not a column: it depends on today's date, so it is derived on read.
+model Title {
+  id               String      @id @default(dbgenerated("('TTL-'::text || nextval('title_code_seq'::regclass))"))
+  title            String
+  contentType      ContentType
+  targetLaunchDate DateTime?   @db.Date
+  targetMarkets    String[]
+  requiredLocales  String[]
+  ageRating        String?
+  dependencies     String[]
+  archivedAt       DateTime?   @db.Timestamptz(3)
+  createdAt        DateTime    @default(now()) @db.Timestamptz(3)
+  updatedAt        DateTime    @updatedAt @db.Timestamptz(3)
+
+  blockers       Blocker[]
+  extractionRuns ExtractionRun[]
+  auditLogs      AuditLog[]
+
+  @@index([targetLaunchDate])
+}
+
+model Blocker {
+  id             String          @id @default(cuid())
+  titleId        String
+  category       BlockerCategory
+  severity       Severity
+  source         BlockerSource
+  description    String
+  locale         String?
+  status         BlockerStatus   @default(OPEN)
+  resolvedAt     DateTime?       @db.Timestamptz(3)
+  resolvedBy     String?
+  resolutionNote String?
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+
+  title Title @relation(fields: [titleId], references: [id], onDelete: Restrict)
+
+  @@index([titleId, status])
+  @@index([status, category])
+}
+
+model ExtractionRun {
+  id               String           @id @default(cuid())
+  titleId          String?
+  status           ExtractionStatus
+  mode             AiMode
+  model            String?
+  sourceText       String
+  rawOutput        Json?
+  extracted        Json?
+  schemaValid      Boolean
+  validationErrors Json             @default("[]")
+  /// Set when the AI call itself failed, as opposed to returning invalid output.
+  error            String?
+  attempts         Int              @default(1)
+  /// Snapshot of the rule engine result when the run finished.
+  readiness        ReadinessStatus?
+  flags            Json             @default("[]")
+  inputTokens      Int?
+  outputTokens     Int?
+  latencyMs        Int?
+  reviewedBy       String?
+  reviewedAt       DateTime?        @db.Timestamptz(3)
+  createdAt        DateTime         @default(now()) @db.Timestamptz(3)
+
+  title Title? @relation(fields: [titleId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([titleId])
+}
+
+/// Append-only. Database triggers reject UPDATE, DELETE and TRUNCATE.
+model AuditLog {
+  id              Int         @id @default(autoincrement())
+  actor           String
+  action          AuditAction
+  titleId         String?
+  blockerId       String?
+  extractionRunId String?
+  diff            Json        @default("{}")
+  createdAt       DateTime    @default(now()) @db.Timestamptz(3)
+
+  title Title? @relation(fields: [titleId], references: [id], onDelete: Restrict)
+
+  @@index([titleId, id])
+}

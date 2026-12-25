@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Build output and generated code
+dist/
+build/
+coverage/
+*.tsbuildinfo
+apps/api/src/generated/
+
+# Local files
+*.log
+.DS_Store
+Claude outputs/

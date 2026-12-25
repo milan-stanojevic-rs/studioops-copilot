@@ -1,0 +1,33 @@
+{
+  "name": "studioops-copilot",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "predev": "npm run db:up",
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @studioops/api\" \"npm run dev -w @studioops/web\"",
+    "build": "npm run build -w @studioops/web",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:generate": "npm run db:generate -w @studioops/api",
+    "db:migrate": "npm run db:migrate -w @studioops/api",
+    "db:seed": "npm run db:seed -w @studioops/api",
+    "db:reset": "npm run db:reset -w @studioops/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "typescript": "~7.1.2"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "mysql2": "^3.24.7"
+  }
+}

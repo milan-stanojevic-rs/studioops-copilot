@@ -1,0 +1,70 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo";
+
+@theme {
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-page: #eef2f2;
+  --color-ink: #12262c;
+  --color-soft: #4a6067;
+  --color-line: #cfdadb;
+  --color-petrol: #12333b;
+  --color-petrol-line: #2c535d;
+  --color-accent: #0b6577;
+  --color-accent-wash: #e0eef0;
+
+  --color-ready: #3f7a1f;
+  --color-ready-wash: #e6f1dd;
+  --color-review: #8f5600;
+  --color-review-mark: #d18a13;
+  --color-review-wash: #fbeed3;
+  --color-blocked: #b3261e;
+  --color-blocked-wash: #fae3e0;
+}
+
+@layer base {
+  body {
+    @apply bg-page font-sans text-ink antialiased;
+  }
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled), select, summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  header.app :focus-visible {
+    outline-color: #fff;
+  }
+}
+
+@utility field {
+  @apply w-full rounded border border-soft/50 bg-white px-2.5 py-1.5 text-sm text-ink;
+  &[aria-invalid="true"] {
+    @apply border-blocked;
+  }
+}
+
+@utility panel {
+  @apply rounded-lg border border-line bg-white;
+}
+
+.markdown {
+  @apply space-y-2 text-sm leading-relaxed;
+  & ul { @apply list-disc space-y-1 pl-5; }
+  & ol { @apply list-decimal space-y-1 pl-5; }
+  & .contains-task-list { @apply list-none pl-0; }
+  & .task-list-item input { @apply mr-2 align-middle; }
+  & h1, & h2, & h3 { @apply font-semibold; }
+  & a { @apply font-medium text-accent underline underline-offset-2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
