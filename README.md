@@ -14,6 +14,10 @@ React 19, Vite, Fastify, Prisma 7, PostgreSQL, Zod, Anthropic SDK.
 
 The "Acting as" menu sets the name used in the audit log. It is attribution for the demo, not authentication.
 
+"Reset demo" deletes everything and reloads the samples. The button and its endpoint exist only when `ALLOW_DEMO_RESET=true`.
+
+AI requests are limited per visitor per minute, and live Claude requests also per day for all visitors together.
+
 ## Run locally
 
 Needs Node 22.22+ and Docker.
@@ -46,6 +50,8 @@ Both modes share the same validation, rule engine, persistence and event stream.
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Starts Postgres if it is stopped, then the API and web app |
+| `npm run start:container` | Builds and runs the production image at http://localhost:8080 |
+| `npm run build` | Builds the API and web app |
 | `npm test` | Unit tests |
 | `npm run typecheck` | Typechecks every workspace |
 | `npm run db:seed` | Seeds an empty database, otherwise does nothing |
@@ -58,6 +64,7 @@ Both modes share the same validation, rule engine, persistence and event stream.
 - `apps/web`: React app
 - `packages/shared`: Zod schemas and types used by both
 - `docs/api.md`: API contract
+- `docs/deploy.md`: Railway setup
 
 ## Readiness rules
 

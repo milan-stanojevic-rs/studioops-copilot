@@ -6,6 +6,7 @@ import {
   ListAuditResponse,
   ListExtractionsResponse,
   ListTitlesResponse,
+  ResetDemoResponse,
   TitleDetail,
   type UpdateTitleInput,
 } from '@studioops/shared';
@@ -71,3 +72,5 @@ export const useApproveExtraction = (id: string) =>
 
 export const useRejectExtraction = (id: string) =>
   useWrite((reason: string) => request('POST', `/extractions/${id}/reject`, ExtractionRun, { reason }));
+
+export const useResetDemo = () => useWrite(() => request('POST', '/demo/reset', ResetDemoResponse));

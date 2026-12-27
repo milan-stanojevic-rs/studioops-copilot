@@ -2,6 +2,7 @@ import { CreateExtractionInput, EditExtractionInput, ListExtractionsQuery, Rejec
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { getActor } from '../lib/actor';
+import type { AiLimit } from '../lib/rate-limit';
 import { prisma } from '../lib/prisma';
 import {
   approveExtraction,
@@ -14,8 +15,8 @@ import {
 
 const Params = z.object({ id: z.string() });
 
-export async function extractionRoutes(app: FastifyInstance) {
-  app.post('/extractions', async (req, reply) => {
+export async function extractionRoutes(app: FastifyInstance, { aiLimit }: { aiLimit: AiLimit }) {
+  app.post('/extractions', { preHandler: aiLimit }, async (req, reply) => {
     const { brief } = CreateExtractionInput.parse(req.body);
     const run = await createExtraction(prisma, brief, getActor(req), (err) => req.log.error(err));
     return reply.code(201).header('location', `/api/extractions/${run.id}`).send(run);

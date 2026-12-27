@@ -56,16 +56,20 @@ export type ReadinessFlag = z.infer<typeof ReadinessFlag>;
 
 export const ApiError = z.object({
   error: z.object({
-    code: z.enum(['VALIDATION_ERROR', 'NOT_FOUND', 'CONFLICT', 'BAD_REQUEST', 'DATABASE_UNAVAILABLE', 'INTERNAL_ERROR']),
+    code: z.enum(['VALIDATION_ERROR', 'NOT_FOUND', 'CONFLICT', 'BAD_REQUEST', 'RATE_LIMITED', 'DATABASE_UNAVAILABLE', 'INTERNAL_ERROR']),
     message: z.string(),
     issues: z.array(z.object({ path: z.string(), message: z.string() })).optional(),
   }),
 });
 export type ApiError = z.infer<typeof ApiError>;
 
+export const ResetDemoResponse = z.object({ titles: z.number().int(), auditEntries: z.number().int() });
+export type ResetDemoResponse = z.infer<typeof ResetDemoResponse>;
+
 export const HealthResponse = z.object({
   status: z.enum(['ok', 'degraded']),
   database: z.enum(['up', 'down']),
   aiMode: z.enum(['LIVE', 'DEMO']),
+  canReset: z.boolean(),
 });
 export type HealthResponse = z.infer<typeof HealthResponse>;

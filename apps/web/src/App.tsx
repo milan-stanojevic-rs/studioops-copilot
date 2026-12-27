@@ -3,6 +3,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Link, NavLink, Route, Routes, useMatch } from 'react-router';
 import { useExtractions, useHealth } from './api/hooks';
 import { OPERATORS, setOperator, useOperator } from './api/operator';
+import { ResetDemo } from './components/ResetDemo';
 import { useCopilot } from './copilot/useCopilot';
 import { AuditLog } from './pages/AuditLog';
 import { Dashboard } from './pages/Dashboard';
@@ -46,6 +47,7 @@ export function App() {
               Demo Mode
             </span>
           )}
+          {health.data?.canReset && <ResetDemo onReset={copilot.clear} />}
           <label className="flex items-center gap-2 text-sm">
             <span className="text-white/80 max-sm:sr-only">Acting as</span>
             <select

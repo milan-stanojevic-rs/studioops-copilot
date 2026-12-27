@@ -15,5 +15,20 @@ services:
       timeout: 3s
       retries: 20
 
+  # Runs the production image: npm run start:container
+  app:
+    profiles: [app]
+    build: .
+    command: sh -c "npm run release && exec node dist/server.js"
+    environment:
+      DATABASE_URL: postgresql://studioops:studioops@postgres:5432/studioops
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ALLOW_DEMO_RESET: "true"
+    ports:
+      - "127.0.0.1:8080:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   pgdata:

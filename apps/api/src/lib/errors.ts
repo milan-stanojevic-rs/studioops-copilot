@@ -20,8 +20,13 @@ const body = (code: ErrorCode, message: string, issues?: ApiError['error']['issu
   error: { code, message, issues },
 });
 
-export function registerErrorHandling(app: FastifyInstance) {
-  app.setNotFoundHandler((_req, reply) => reply.code(404).send(body('NOT_FOUND', 'Route not found')));
+export function registerErrorHandling(app: FastifyInstance, { hasWeb }: { hasWeb: boolean }) {
+  app.setNotFoundHandler((req, reply) => {
+    // Page addresses such as /titles/TTL-1001 are routed in the browser.
+    const isPage = req.method === 'GET' && !/^\/(api|assets)(\/|$)/.test(req.url) && req.headers.accept?.includes('text/html');
+    if (hasWeb && isPage) return reply.sendFile('index.html');
+    return reply.code(404).send(body('NOT_FOUND', 'Route not found'));
+  });
 
   app.setErrorHandler((err: Error & { statusCode?: number; code?: unknown }, req, reply) => {
     if (err instanceof ZodError) {

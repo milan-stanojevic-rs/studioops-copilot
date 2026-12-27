@@ -12,7 +12,8 @@
   "scripts": {
     "predev": "npm run db:up",
     "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @studioops/api\" \"npm run dev -w @studioops/web\"",
-    "build": "npm run build -w @studioops/web",
+    "build": "npm run build --workspaces --if-present",
+    "start:container": "docker compose --profile app up --build",
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "db:generate": "npm run db:generate -w @studioops/api",

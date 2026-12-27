@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const envFile = fileURLToPath(new URL('../../../../.env', import.meta.url));
+// Every script runs from apps/api. Deployed containers have no .env file.
+const envFile = resolve('../../.env');
 if (existsSync(envFile)) process.loadEnvFile(envFile);

@@ -1,20 +1,42 @@
+import { resolve } from 'node:path';
+import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
+import { anthropic } from './ai/client';
+import { env } from './lib/env';
 import { registerErrorHandling } from './lib/errors';
 import { prisma } from './lib/prisma';
+import { createAiLimit } from './lib/rate-limit';
+import { registerWeb } from './lib/web';
 import { copilotRoutes } from './routes/copilot';
+import { demoRoutes } from './routes/demo';
 import { extractionRoutes } from './routes/extractions';
 import { healthRoutes } from './routes/health';
 import { reportRoutes } from './routes/reports';
 import { titleRoutes } from './routes/titles';
 
-export function buildApp() {
-  const app = Fastify({ logger: true });
-  registerErrorHandling(app);
-  app.register(healthRoutes, { prefix: '/api' });
-  app.register(titleRoutes, { prefix: '/api' });
-  app.register(extractionRoutes, { prefix: '/api' });
-  app.register(copilotRoutes, { prefix: '/api' });
-  app.register(reportRoutes, { prefix: '/api' });
+export function buildApp({ logger = true, webRoot = resolve('../web/dist') } = {}) {
+  const app = Fastify({ logger });
+  const hasWeb = registerWeb(app, webRoot);
+  registerErrorHandling(app, { hasWeb });
+
+  app.register(rateLimit, { global: false });
+  app.register(
+    async (api) => {
+      const aiLimit = createAiLimit(api, {
+        perMinute: env.AI_REQUESTS_PER_MINUTE,
+        perDay: anthropic ? env.AI_DAILY_LIMIT : null,
+        clientIpHeader: env.CLIENT_IP_HEADER,
+      });
+      api.register(healthRoutes);
+      api.register(titleRoutes);
+      api.register(reportRoutes);
+      api.register(extractionRoutes, { aiLimit });
+      api.register(copilotRoutes, { aiLimit });
+      if (env.ALLOW_DEMO_RESET) api.register(demoRoutes);
+    },
+    { prefix: '/api' },
+  );
+
   app.addHook('onClose', () => prisma.$disconnect());
   return app;
 }

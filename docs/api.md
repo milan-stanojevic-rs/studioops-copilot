@@ -20,8 +20,13 @@ Schemas named here live in `packages/shared/src`. All paths start with `/api`. W
 | `POST /blockers/:id/resolve` | `ResolveBlockerInput` | `200 TitleDetail` |
 | `GET /audit` | query `ListAuditQuery` | `200 ListAuditResponse` |
 | `GET /metrics` | none | `200 DashboardMetrics` |
+| `POST /demo/reset` | none | `200 ResetDemoResponse` (only when `ALLOW_DEMO_RESET=true`) |
 
 Approving, rejecting or editing a run that is not `PENDING_REVIEW`, or resolving a resolved blocker, returns `409`.
+
+## Limits
+
+`POST /extractions` and `POST /copilot/stream` share a limit per visitor, and in live mode a daily limit for everyone. `POST /demo/reset` has a 15 second cooldown. Over a limit, the response is `429` with the code `RATE_LIMITED` and a `Retry-After` header in seconds.
 
 ## Errors
 

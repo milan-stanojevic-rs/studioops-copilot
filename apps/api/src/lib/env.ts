@@ -9,6 +9,11 @@ const Env = z.object({
     .string()
     .optional()
     .transform((v) => v?.trim() || undefined),
+  AI_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  AI_DAILY_LIMIT: z.coerce.number().int().positive().default(200),
+  ALLOW_DEMO_RESET: z.stringbool().default(false),
+  /** Header the hosting proxy uses for the visitor's IP. Leave unset when no proxy is in front. */
+  CLIENT_IP_HEADER: z.string().toLowerCase().optional(),
   ANTHROPIC_MODEL: z.string().default('claude-sonnet-5-6'),
 });
 

@@ -5,6 +5,7 @@ import { anthropic } from '../ai/client';
 import { claudeCopilot, streamCopilot } from '../ai/copilot';
 import { demoCopilot } from '../ai/demo-copilot';
 import { env } from '../lib/env';
+import type { AiLimit } from '../lib/rate-limit';
 import { prisma } from '../lib/prisma';
 import { getTitle } from '../services/titles';
 
@@ -14,8 +15,8 @@ async function* toSse(events: AsyncIterable<CopilotEvent>) {
   }
 }
 
-export async function copilotRoutes(app: FastifyInstance) {
-  app.post('/copilot/stream', async (req, reply) => {
+export async function copilotRoutes(app: FastifyInstance, { aiLimit }: { aiLimit: AiLimit }) {
+  app.post('/copilot/stream', { preHandler: aiLimit }, async (req, reply) => {
     const request = CopilotRequest.parse(req.body);
     if (request.titleId) await getTitle(prisma, request.titleId);
 

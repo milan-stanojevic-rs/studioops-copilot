@@ -66,5 +66,14 @@ export function useCopilot() {
     }
   }
 
-  return { turns, isStreaming, ask, stop: () => abort.current?.abort(), clear: () => setTurns([]) };
+  return {
+    turns,
+    isStreaming,
+    ask,
+    stop: () => abort.current?.abort(),
+    clear: () => {
+      abort.current?.abort();
+      setTurns([]);
+    },
+  };
 }
