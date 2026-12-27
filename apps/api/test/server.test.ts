@@ -40,6 +40,17 @@ describe('single server', () => {
     expect(res.json().error.code).toBe('NOT_FOUND');
   });
 
+  it('sends security headers on pages and API responses', async () => {
+    for (const url of ['/', '/api/nope']) {
+      const { headers } = await app.inject({ url, headers: html });
+      expect(headers['content-security-policy']).toContain("default-src 'self'");
+      expect(headers['content-security-policy']).toContain("frame-ancestors 'none'");
+      expect(headers['strict-transport-security']).toBeDefined();
+      expect(headers['x-content-type-options']).toBe('nosniff');
+      expect(headers['referrer-policy']).toBe('no-referrer');
+    }
+  });
+
   it('has no reset endpoint unless it is switched on', async () => {
     expect((await app.inject({ method: 'POST', url: '/api/demo/reset' })).statusCode).toBe(404);
   });

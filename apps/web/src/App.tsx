@@ -4,6 +4,7 @@ import { Link, NavLink, Route, Routes, useMatch } from 'react-router';
 import { useExtractions, useHealth } from './api/hooks';
 import { OPERATORS, setOperator, useOperator } from './api/operator';
 import { ResetDemo } from './components/ResetDemo';
+import { ToastArea } from './components/toast';
 import { useCopilot } from './copilot/useCopilot';
 import { AuditLog } from './pages/AuditLog';
 import { Dashboard } from './pages/Dashboard';
@@ -12,6 +13,8 @@ import { Review } from './pages/Review';
 import { TitlePage } from './pages/TitlePage';
 
 const CopilotPanel = lazy(() => import('./copilot/CopilotPanel').then((m) => ({ default: m.CopilotPanel })));
+
+const REPO_URL = 'https://github.com/milan-stanojevic-rs/studioops-copilot';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
   `inline-flex min-h-9 items-center gap-1.5 rounded px-3 text-sm font-medium ${isActive ? 'bg-white text-petrol' : 'text-white hover:bg-petrol-line'}`;
@@ -27,7 +30,7 @@ export function App() {
 
   return (
     <div className="flex h-dvh flex-col">
-      <header className="app flex flex-wrap items-center gap-x-4 gap-y-2 bg-petrol px-4 py-2.5 text-white sm:px-6">
+      <header className="app flex flex-wrap items-center gap-x-3 gap-y-2 bg-petrol px-4 py-2.5 text-white xl:gap-x-4 xl:px-6">
         <Link to="/" className="text-lg font-semibold whitespace-nowrap">StudioOps Copilot</Link>
         <nav aria-label="Main" className="flex gap-1 max-md:order-last max-md:w-full max-md:overflow-x-auto">
           <NavLink to="/" end className={navClass}>Titles</NavLink>
@@ -41,17 +44,25 @@ export function App() {
           </NavLink>
           <NavLink to="/audit" className={navClass}>Audit log</NavLink>
         </nav>
-        <div className="ml-auto flex flex-wrap items-center gap-3">
+        <div className="ml-auto flex flex-wrap items-center gap-2 xl:gap-3">
           {isDemo && (
             <span title="No Claude API key is set, so built-in rules answer instead" className="text-sm text-white/80 max-sm:hidden">
               Demo Mode
             </span>
           )}
           {health.data?.canReset && <ResetDemo onReset={copilot.clear} />}
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-9 items-center rounded px-2 text-sm font-medium hover:bg-petrol-line"
+          >
+            GitHub
+          </a>
           <label className="flex items-center gap-2 text-sm">
-            <span className="text-white/80 max-sm:sr-only">Acting as</span>
+            <span className="text-white/80 max-xl:sr-only">Acting as</span>
             <select
-              className="min-h-9 max-w-44 rounded border border-petrol-line bg-petrol px-2 text-sm text-white sm:max-w-none"
+              className="min-h-9 w-36 text-ellipsis rounded border border-petrol-line bg-petrol px-2 text-sm text-white xl:w-auto"
               value={operator}
               onChange={(e) => setOperator(e.target.value)}
             >
@@ -69,7 +80,8 @@ export function App() {
         </div>
       </header>
 
-      <div className="flex min-h-0 flex-1">
+      <div className="relative flex min-h-0 flex-1">
+        <ToastArea />
         <main className="min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-7xl p-4 sm:p-6">
             <Routes>

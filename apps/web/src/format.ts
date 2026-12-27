@@ -1,23 +1,6 @@
-import type { AuditAction, BlockerCategory, ContentType, ReadinessStatus, Severity } from '@studioops/shared';
+import type { AuditAction } from '@studioops/shared';
 
-export const readinessLabel: Record<ReadinessStatus, string> = {
-  READY: 'Ready',
-  NEEDS_REVIEW: 'Needs review',
-  BLOCKED: 'Blocked',
-};
-
-export const contentTypeLabel: Record<ContentType, string> = { SERIES: 'Series', FILM: 'Film', GAME: 'Game' };
-
-export const categoryLabel: Record<BlockerCategory, string> = {
-  LEGAL: 'Legal',
-  LOCALIZATION: 'Localization',
-  RATING: 'Rating',
-  TECHNICAL: 'Technical',
-  MARKETING: 'Marketing',
-  DEPENDENCY: 'Dependency',
-};
-
-export const severityLabel: Record<Severity, string> = { LOW: 'Low', MEDIUM: 'Medium', HIGH: 'High' };
+export { categoryLabel, contentTypeLabel, formatDate, readinessLabel, severityLabel } from '@studioops/shared';
 
 export const actionLabel: Record<AuditAction, string> = {
   TITLE_CREATED: 'created the title',
@@ -44,10 +27,8 @@ export function daysLabel(days: number) {
   return days > 0 ? `in ${count}` : `${count} ago`;
 }
 
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 const timeFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
-export const formatDate = (date: string | null) => (date ? dateFormat.format(new Date(date)) : 'Not set');
 export const formatTime = (iso: string) => timeFormat.format(new Date(iso));
 
 export const splitList = (text: string) => text.split(/[\s,]+/).filter(Boolean);

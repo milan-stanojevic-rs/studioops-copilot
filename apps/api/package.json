@@ -10,6 +10,7 @@
     "release": "prisma migrate deploy && node dist/seed.js",
     "typecheck": "tsc",
     "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
@@ -17,6 +18,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
+    "@fastify/helmet": "^13.2.1",
     "@fastify/rate-limit": "^11.3.1",
     "@fastify/static": "^11.0.0",
     "@prisma/adapter-pg": "7.10.1",

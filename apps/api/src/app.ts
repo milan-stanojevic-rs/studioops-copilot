@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import Fastify from 'fastify';
 import { anthropic } from './ai/client';
@@ -16,6 +17,19 @@ import { titleRoutes } from './routes/titles';
 
 export function buildApp({ logger = true, webRoot = resolve('../web/dist') } = {}) {
   const app = Fastify({ logger });
+  app.register(helmet, {
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: {
+        defaultSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:'],
+        baseUri: ["'none'"],
+        formAction: ["'self'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+      },
+    },
+  });
   const hasWeb = registerWeb(app, webRoot);
   registerErrorHandling(app, { hasWeb });
 

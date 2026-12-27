@@ -58,6 +58,12 @@ Expected: `{"status":"ok","database":"up","aiMode":"DEMO","canReset":true}`
 - Set a monthly spend limit in the Claude Console. The daily limit here counts requests, not money, and one copilot question can use up to 6 model calls.
 - Limits are kept in memory, so a deploy or restart clears them. They also assume one replica.
 
+## Security headers
+
+The server sends a content security policy that only allows its own files. If you add a third-party script, font or API, extend the policy in `apps/api/src/app.ts`.
+
+The link preview tags in `apps/web/index.html` contain the public URL. Change them if the domain changes.
+
 ## Keeping the demo fresh
 
 Launch dates are set relative to the day the sample data is loaded. Press "Reset demo" before you share the link, otherwise titles slowly drift past their launch dates.

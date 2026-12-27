@@ -1,5 +1,12 @@
 import { setTimeout as sleep } from 'node:timers/promises';
-import type { BlockerCategory, ReadinessStatus } from '@studioops/shared';
+import {
+  type BlockerCategory,
+  categoryLabel,
+  formatDate,
+  type ReadinessStatus,
+  readinessLabel,
+  severityLabel,
+} from '@studioops/shared';
 import { getTitleFacts, type SearchTitlesInput, searchTitles, type TitleFacts } from '../services/portfolio';
 import type { CopilotEngine } from './copilot';
 import { findMarkets } from './lexicon';
@@ -45,10 +52,15 @@ export function parseQuestion(question: string, now = new Date()): SearchTitlesI
 }
 
 const heading = (t: TitleFacts) =>
-  `**${t.title}** (${t.id}), ${t.readiness}, ${t.targetLaunchDate ? `launches ${t.targetLaunchDate}` : 'no launch date'}`;
+  `**${t.title}** (${t.id}): ${readinessLabel[t.readiness].toLowerCase()}, ${
+    t.targetLaunchDate ? `launches ${formatDate(t.targetLaunchDate)}` : 'no launch date'
+  }`;
 
 const reasons = (t: TitleFacts) => [
-  ...t.openBlockers.map((b) => `${b.category}, ${b.severity}: ${b.description}${b.blocking ? ' (blocking)' : ''}`),
+  ...t.openBlockers.map(
+    (b) =>
+      `${categoryLabel[b.category]}: ${b.description} (${severityLabel[b.severity].toLowerCase()} severity${b.blocking ? ', stops launch' : ''})`,
+  ),
   ...t.missingMetadata,
 ];
 
@@ -66,7 +78,7 @@ function checklistAnswer(titles: TitleFacts[]) {
   return titles
     .map((t) => {
       const tasks = [
-        ...t.openBlockers.map((b) => `Resolve ${b.category}: ${b.description}`),
+        ...t.openBlockers.map((b) => `Resolve ${categoryLabel[b.category].toLowerCase()} blocker: ${b.description}`),
         ...t.missingMetadata.map((m) => `Fix metadata: ${m}`),
         ...t.dependencies.map((d) => `Confirm dependency: ${d}`),
       ];
@@ -78,7 +90,7 @@ function checklistAnswer(titles: TitleFacts[]) {
 
 function overviewAnswer(titles: TitleFacts[]) {
   const count = (status: ReadinessStatus) => titles.filter((t) => t.readiness === status).length;
-  return `There are ${titles.length} titles: ${count('READY')} READY, ${count('NEEDS_REVIEW')} NEEDS_REVIEW and ${count('BLOCKED')} BLOCKED.
+  return `There are ${titles.length} titles: ${count('READY')} ready, ${count('NEEDS_REVIEW')} in need of review and ${count('BLOCKED')} blocked.
 
 Demo Mode understands filters for readiness, market, quarter, content type and blocker category, title IDs, and the word "checklist". For example: "Which Q1 titles are blocked on localization and why?"`;
 }
