@@ -22,7 +22,7 @@ No sign-up. The first load can take a few seconds while the server wakes up.
 
 ![Dashboard with readiness figures and a launch runway that places each title by days until launch](docs/images/dashboard.png)
 
-Launch teams get briefs as loose text and find out too late that a dub is missing or a licence is unsigned. StudioOps Copilot turns the brief into structured data, checks it against explicit rules, and shows what blocks each launch and why.
+Launch teams get briefs as loose text and find out too late that a dub is missing or a license is unsigned. StudioOps Copilot turns the brief into structured data, checks it against explicit rules, and shows what blocks each launch and why.
 
 ## Two-minute tour
 
@@ -32,8 +32,8 @@ Launch teams get briefs as loose text and find out too late that a dub is missin
 4. **Ask the copilot.** Press **Ask copilot** and choose the Poland and Germany checklist. The title you just approved is in the answer, and every title ID is checked against the database.
 5. **Start over.** **Reset demo** restores the sample data.
 
-| Human review of an extraction | Copilot with checked citations |
-| --- | --- |
+| Human review of an extraction                                                             | Copilot with checked citations                                                       |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
 | ![Original brief next to the extracted fields and the rule check](docs/images/review.png) | ![Copilot answer listing blocked titles with their reasons](docs/images/copilot.png) |
 
 ## Architecture
@@ -75,28 +75,28 @@ docs              API contract and deployment guide
 
 ## Key decisions
 
-| Decision | Why | Where |
-| --- | --- | --- |
-| Rules decide readiness, not the model | The same data always gives the same status, and every status has a reason | [`readiness.ts`](apps/api/src/domain/readiness.ts) |
-| Readiness is computed on read | It depends on today's date, so a stored status would be wrong the next morning | [`titles.ts`](apps/api/src/services/titles.ts) |
-| Unconfirmed means blocked | Missing legal clearance or unknown dub status opens a blocker, so a gap can never look ready | [`readiness.ts`](apps/api/src/domain/readiness.ts) |
-| Invalid AI output gets one retry with the exact errors | Most format errors are fixable. Anything still invalid is stored as failed, not hidden | [`extraction.ts`](apps/api/src/ai/extraction.ts) |
-| Nothing from AI becomes a title without approval | Extraction only creates a draft for review | [`extractions.ts`](apps/api/src/services/extractions.ts) |
-| The server verifies citations | Every title ID in an answer is looked up. Unknown IDs are flagged to the user | [`copilot.ts`](apps/api/src/ai/copilot.ts) |
-| Row locks around reviews | Two people approving at once create one title. The second gets a clear conflict | [`review.test.ts`](apps/api/test/integration/review.test.ts) |
-| The database protects the audit log | Triggers reject updates and deletions, whatever the application code does | [`migration.sql`](apps/api/prisma/migrations/20261225143000_init/migration.sql) |
+| Decision                                               | Why                                                                                          | Where                                                                           |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Rules decide readiness, not the model                  | The same data always gives the same status, and every status has a reason                    | [`readiness.ts`](apps/api/src/domain/readiness.ts)                              |
+| Readiness is computed on read                          | It depends on today's date, so a stored status would be wrong the next morning               | [`titles.ts`](apps/api/src/services/titles.ts)                                  |
+| Unconfirmed means blocked                              | Missing legal clearance or unknown dub status opens a blocker, so a gap can never look ready | [`readiness.ts`](apps/api/src/domain/readiness.ts)                              |
+| Invalid AI output gets one retry with the exact errors | Most format errors are fixable. Anything still invalid is stored as failed, not hidden       | [`extraction.ts`](apps/api/src/ai/extraction.ts)                                |
+| Nothing from AI becomes a title without approval       | Extraction only creates a draft for review                                                   | [`extractions.ts`](apps/api/src/services/extractions.ts)                        |
+| The server verifies citations                          | Every title ID in an answer is looked up. Unknown IDs are flagged to the user                | [`copilot.ts`](apps/api/src/ai/copilot.ts)                                      |
+| Row locks around reviews                               | Two people approving at once create one title. The second gets a clear conflict              | [`review.test.ts`](apps/api/test/integration/review.test.ts)                    |
+| The database protects the audit log                    | Triggers reject updates and deletions, whatever the application code does                    | [`migration.sql`](apps/api/prisma/migrations/20261225143000_init/migration.sql) |
 
 <details>
 <summary><strong>Readiness rules</strong></summary>
 
-| Condition | Result |
-| --- | --- |
-| Open legal blocker | Blocked |
-| High-severity localization gap, launch within 30 days | Blocked |
-| Any other high-severity blocker, launch within 14 days | Blocked |
-| Other open localization, medium or high blockers | Needs review |
+| Condition                                                       | Result       |
+| --------------------------------------------------------------- | ------------ |
+| Open legal blocker                                              | Blocked      |
+| High-severity localization gap, launch within 30 days           | Blocked      |
+| Any other high-severity blocker, launch within 14 days          | Blocked      |
+| Other open localization, medium or high blockers                | Needs review |
 | Missing date, rating, markets or locales, or launch date passed | Needs review |
-| None of the above | Ready |
+| None of the above                                               | Ready        |
 
 </details>
 
@@ -109,9 +109,9 @@ docs              API contract and deployment guide
 
 ## Testing
 
-| Command | Covers |
-| --- | --- |
-| `npm test` | Rule engine, schemas, retry logic, citations, rate limits, page routing and security headers |
+| Command                    | Covers                                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------ |
+| `npm test`                 | Rule engine, schemas, retry logic, citations, rate limits, page routing and security headers     |
 | `npm run test:integration` | Approvals, concurrent reviews, audit log protection and demo reset on a real PostgreSQL database |
 
 GitHub Actions runs both on every push, plus typechecking, the build and the Docker image.
@@ -134,12 +134,12 @@ Open http://localhost:5173. To use Claude, set `ANTHROPIC_API_KEY` in `.env` and
 
 PostgreSQL is published on port 5455. If that port is taken, change it in `docker-compose.yml` and `.env`.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Starts PostgreSQL if needed, then the API and web app |
+| Command                   | What it does                                                  |
+| ------------------------- | ------------------------------------------------------------- |
+| `npm run dev`             | Starts PostgreSQL if needed, then the API and web app         |
 | `npm run start:container` | Builds and runs the production image at http://localhost:8080 |
-| `npm run db:reset` | Deletes all local data and loads the samples with fresh dates |
-| `npm run typecheck` | Typechecks every workspace |
+| `npm run db:reset`        | Deletes all local data and loads the samples with fresh dates |
+| `npm run typecheck`       | Typechecks every workspace                                    |
 
 More: [API contract](docs/api.md), [deployment to Railway](docs/deploy.md).
 
