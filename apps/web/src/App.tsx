@@ -61,13 +61,27 @@ export function App() {
           </a>
           <label className="flex items-center gap-2 text-sm">
             <span className="text-white/80 max-xl:sr-only">Acting as</span>
-            <select
-              className="min-h-9 w-36 text-ellipsis rounded border border-petrol-line bg-petrol px-2 text-sm text-white xl:w-auto"
-              value={operator}
-              onChange={(e) => setOperator(e.target.value)}
-            >
-              {OPERATORS.map((o) => <option key={o.id} value={o.id}>{o.name}, {o.role}</option>)}
-            </select>
+            <span className="relative inline-flex items-center">
+              <select
+                className="min-h-9 w-36 appearance-none text-ellipsis rounded border border-petrol-line bg-petrol pl-3 pr-8 text-sm text-white xl:w-auto"
+                value={operator}
+                onChange={(e) => setOperator(e.target.value)}
+              >
+                {OPERATORS.map((o) => <option key={o.id} value={o.id}>{o.name}, {o.role}</option>)}
+              </select>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="pointer-events-none absolute right-2.5 h-3.5 w-3.5 text-white/80"
+              >
+                <path d="M4 6l4 4 4-4" />
+              </svg>
+            </span>
           </label>
           <button
             type="button"
